@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مواقيت الصلاه</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<body>
+    <div class="container">
+        <div class="start">
+        <h1 class="city" id="city-name">الرياض</h1>
+        <p class="date" id="date">الاثنين 9 نوفمبر</p>
+        </div>
+        <hr>
+
+        <div class="cards">
+         <div class="card">
+           <h3 >الفجر</h3>
+           <span id="fajr-time" >04:11</span>
+            </div>
+
+            <div class="card">
+            <h3 >الشروق</h3>
+            <span id="sunrise-time">05:26</span>
+            </div>
+
+             <div class="card">
+             <h3 >الظهر</h3>
+             <span id="dhuhr-time">11:30</span>
+             </div>
+
+            <div class="card">
+            <h3 >العصر</h3>
+             <span id="asr-time">14:56</span>
+            </div>
+
+            <div class="card">
+             <h3>المغرب</h3>
+             <span id="sunset-time">17:33</span>
+             </div>
+
+              <div class="card">
+             <h3>العشاء</h3>
+             <span id="isha-time">19:03</span>
+             </div>
+        </div>
+        
+        <div class="selector">
+            <select name="" id="cities-select">
+                
+            </select>
+        </div>
+
+    </div>
+</body>
+
+<!-- start of api js -->
+
+<script src="./node_modules/axios/dist/axios.min.js"></script>
+<script>
+
+    let cities=[
+        {
+        arabicName:"الرياض",
+        name: "Ar Riyāḑ"
+        },
+        {
+           arabicName : "القصيم",
+           name :"Al Qaşīm"
+        },
+         {
+           arabicName : "مكة المكرمة",
+           name :"Makkah al Mukarramah"
+        } 
+     ]
+
+     for(let city of cities){
+        const content =`
+        <option>${city. arabicName} </option>
+        `
+        document.getElementById("cities-select").innerHTML +=content
+     }
+        document.getElementById("cities-select").addEventListener("change" , function(){
+         
+        document.getElementById("city-name").innerHTML = this.value
+        let cityName = ""
+        for( let city of cities){
+            if(city.arabicName == this.value){
+                cityName = city.name
+            }
+        }
+        getprayerstimingOfcity(cityName)
+     })
+
+     let params = {
+        country:"SA",
+        city:"makka"
+       }
+     axios.get('https://api.aladhan.com/v1/timingsByCity', {
+     params: params
+     })
+     
+
+    //  start data timings
+     .then(function (response) {
+     const timings = response.data.data.timings
+     filltime("fajr-time", timings.Fajr)
+     filltime("sunrise-time", timings.Sunrise)
+     filltime("dhuhr-time", timings.Dhuhr)
+     filltime("asr-time", timings.Asr)
+     filltime("sunset-time", timings.Sunset)
+     filltime("isha-time", timings.Isha)
+    
+     const readableDate = response.data.data.date.readable
+     const weekDay = response.data.data.date.hijri.weekday.ar
+     const date =  weekDay + " " + readableDate
+     document.getElementById("fajr-time").innerHTML=timings.Fajr
+     document.getElementById("date").innerHTML = date
+     console.log(response.data.data.timings.Fajr);
+     })
+
+
+     .catch(function (error) {
+     console.log(error);
+     })
+     .finally(function () {
+    // always executed
+     }); 
+
+     function getprayerstimingOfcity(cityName)
+     {
+     let params = {
+        country:"SA",
+        city: cityName
+       }
+     axios.get('https://api.aladhan.com/v1/timingsByCity', {
+     params: params
+  })
+
+  .then(function (response) {
+    const timings = response.data.data.timings
+    filltime("fajr-time", timings.Fajr)
+    filltime("sunrise-time", timings.Sunrise)
+    filltime("dhuhr-time", timings.Dhuhr)
+    filltime("asr-time", timings.Asr)
+    filltime("sunset-time", timings.Sunset)
+    filltime("isha-time", timings.Isha)
+    
+    const readableDate = response.data.data.date.readable
+    const weekDay = response.data.data.date.hijri.weekday.ar
+    const date =  weekDay + " " + readableDate
+    document.getElementById("fajr-time").innerHTML=timings.Fajr
+    document.getElementById("date").innerHTML = date
+    console.log(response.data.data.timings.Fajr);
+  })
+
+
+  .catch(function (error) {
+    console.log(error);
+  })
+  }
+
+getprayerstimingOfcity("Ar Riyāḑ")
+
+
+  function filltime(id, time){
+     document.getElementById(id).innerHTML=time
+  }
+  XMLHttpRequest
+</script>
+</html>
